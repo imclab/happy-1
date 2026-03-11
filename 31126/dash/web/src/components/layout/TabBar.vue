@@ -29,7 +29,7 @@ function badgeFor(path: string): string | undefined {
 </script>
 
 <template>
-  <nav class="bg-[rgba(12,12,18,0.6)] border-b border-white/4 px-4 flex gap-0.5">
+  <nav class="bg-neutral-950/60 border-b border-neutral-800/80 px-4 flex gap-0.5">
     <router-link
       v-for="tab in tabs"
       :key="tab.path"

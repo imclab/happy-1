@@ -20,7 +20,7 @@ const loadAvg = computed(() => {
 </script>
 
 <template>
-  <footer class="bg-[rgba(12,12,18,0.6)] border-t border-white/4 px-4 py-1.5 flex items-center gap-4 text-xs text-neutral-500">
+  <footer class="bg-neutral-950/60 border-t border-neutral-800/80 px-4 py-1.5 flex items-center gap-4 text-xs text-neutral-500">
     <div class="flex items-center gap-1.5">
       <div
         class="w-1.5 h-1.5 rounded-full"

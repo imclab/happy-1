@@ -91,7 +91,7 @@ async function confirmKill() {
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="table-header border-b border-white/6">
+            <tr class="table-header border-b border-neutral-800">
               <th class="px-4 py-2.5 text-right cursor-pointer select-none hover:text-neutral-300 transition-colors" @click="toggleSort('pid')">
                 PID <span class="text-primary-400">{{ sortIndicator('pid') }}</span>
               </th>
@@ -165,7 +165,7 @@ async function confirmKill() {
       <template #extra>
         <select
           v-model="killSignal"
-          class="mt-3 w-full bg-white/4 border border-white/8 rounded-lg px-3 py-1.5 text-sm text-neutral-300 outline-none"
+          class="mt-3 w-full bg-white/4 border border-neutral-800 rounded-lg px-3 py-1.5 text-sm text-neutral-300 outline-none"
         >
           <option value="TERM">SIGTERM (graceful)</option>
           <option value="KILL">SIGKILL (force)</option>

@@ -33,7 +33,7 @@ function trafficPct(bytes: number): number {
 
 <template>
   <div>
-    <!-- Search + summary -->
+    <!-- Search + traffic summary (airi filter panel style) -->
     <div class="glass-card mb-4 flex items-center gap-4">
       <div class="relative flex-1">
         <div class="absolute left-3 top-1/2 -translate-y-1/2 i-solar-magnifer-bold text-neutral-500" />
@@ -44,21 +44,16 @@ function trafficPct(bytes: number): number {
           class="input-glass pl-9"
         />
       </div>
-      <div class="flex items-center gap-4 text-xs tabular-nums">
-        <div class="flex items-center gap-1.5">
-          <div class="w-1.5 h-1.5 rounded-full bg-pink-400" />
-          <span class="text-dim">{{ formatBytes(totalIn) }}</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <div class="w-1.5 h-1.5 rounded-full bg-blue-400" />
-          <span class="text-dim">{{ formatBytes(totalOut) }}</span>
-        </div>
+      <div class="flex items-center gap-3 text-xs tabular-nums">
+        <!-- airi-style direction badges: pink=incoming, blue=outgoing -->
+        <span class="badge-pink text-[10px]">&#8595; {{ formatBytes(totalIn) }}</span>
+        <span class="badge-blue text-[10px]">&#8593; {{ formatBytes(totalOut) }}</span>
         <span class="text-dim">{{ filtered.length }} apps</span>
       </div>
     </div>
 
     <!-- Network list -->
-    <div class="glass overflow-hidden divide-y divide-white/4">
+    <div class="glass overflow-hidden divide-y divide-neutral-800/50">
       <div
         v-for="t in filtered"
         :key="t.pid"
@@ -77,32 +72,30 @@ function trafficPct(bytes: number): number {
             <div class="text-[10px] text-dim tabular-nums">PID {{ t.pid }}</div>
           </div>
 
-          <!-- Traffic bar -->
+          <!-- Traffic proportion bar -->
           <div class="w-32 hidden md:block">
-            <div class="w-full h-1 bg-white/4 rounded-full overflow-hidden flex">
+            <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden flex gap-px">
               <div
-                class="h-full bg-pink-400/60 transition-all duration-500"
+                class="h-full bg-pink-500/50 rounded-l-full transition-all duration-500"
                 :style="{ width: `${trafficPct(t.bytes_in)}%` }"
+              />
+              <div
+                class="h-full bg-blue-500/50 rounded-r-full transition-all duration-500"
+                :style="{ width: `${trafficPct(t.bytes_out)}%` }"
               />
             </div>
           </div>
 
-          <div class="flex items-center gap-4 text-xs tabular-nums">
-            <div class="flex items-center gap-1">
-              <span class="text-pink-400/80">&#8595;</span>
-              <span class="text-neutral-300 w-16 text-right">{{ formatBytes(t.bytes_in) }}</span>
-            </div>
-            <div class="flex items-center gap-1">
-              <span class="text-blue-400/80">&#8593;</span>
-              <span class="text-neutral-300 w-16 text-right">{{ formatBytes(t.bytes_out) }}</span>
-            </div>
-            <span class="badge-gray text-[10px]">{{ t.connections.length }}</span>
+          <div class="flex items-center gap-3 text-xs tabular-nums">
+            <span class="badge-pink text-[10px]">&#8595; {{ formatBytes(t.bytes_in) }}</span>
+            <span class="badge-blue text-[10px]">&#8593; {{ formatBytes(t.bytes_out) }}</span>
+            <span class="badge-gray text-[10px]">{{ t.connections.length }} conn</span>
           </div>
         </div>
 
-        <!-- Expanded connections -->
-        <div v-if="expanded === t.pid && t.connections.length > 0" class="px-8 pb-3 border-t border-white/3">
-          <table class="w-full text-xs mt-2">
+        <!-- Expanded connection details -->
+        <div v-if="expanded === t.pid && t.connections.length > 0" class="mx-4 mb-3 rounded-lg bg-neutral-900/70 border border-neutral-800/80 p-3">
+          <table class="w-full text-xs">
             <thead>
               <tr class="table-header text-[10px]">
                 <th class="py-1 text-left">Proto</th>
@@ -112,11 +105,11 @@ function trafficPct(bytes: number): number {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(c, i) in t.connections" :key="i" class="text-neutral-400">
-                <td class="py-0.5 pr-3 text-dim">{{ c.protocol }}</td>
-                <td class="py-0.5 pr-3 font-mono text-neutral-400">{{ c.local_addr }}:{{ c.local_port }}</td>
-                <td class="py-0.5 pr-3 font-mono text-neutral-300">{{ c.remote_addr }}:{{ c.remote_port }}</td>
-                <td class="py-0.5">
+              <tr v-for="(c, i) in t.connections" :key="i" class="text-neutral-400 border-t border-neutral-800/30">
+                <td class="py-1 pr-3 text-dim">{{ c.protocol }}</td>
+                <td class="py-1 pr-3 font-mono text-neutral-400">{{ c.local_addr }}:{{ c.local_port }}</td>
+                <td class="py-1 pr-3 font-mono text-neutral-200">{{ c.remote_addr }}:{{ c.remote_port }}</td>
+                <td class="py-1">
                   <span
                     :class="c.state === 'ESTABLISHED' ? 'badge-green' : c.state === 'LISTEN' ? 'badge-blue' : c.state === 'CLOSE_WAIT' ? 'badge-yellow' : 'badge-gray'"
                     class="text-[10px]"

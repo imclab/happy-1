@@ -32,7 +32,7 @@ const memTotal = computed(() => formatBytes(store.system?.memory.total ?? 0))
 </script>
 
 <template>
-  <header class="relative bg-[rgba(12,12,18,0.9)] backdrop-blur-xl border-b border-white/6 px-5 py-3 flex items-center gap-6">
+  <header class="relative bg-neutral-900/80 backdrop-blur-xl border-b border-neutral-800 px-5 py-3 flex items-center gap-6 shadow-xl">
     <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary-500/30 to-transparent" />
 
     <div class="flex items-center gap-2.5">
