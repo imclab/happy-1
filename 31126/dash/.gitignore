@@ -1,0 +1,15 @@
+# Rust
+/target/
+
+# Node / Vue
+node_modules/
+web/node_modules/
+web/dist/
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
