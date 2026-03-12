@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 /// All actions that can be dispatched from the UI to background workers.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub enum Action {
     KillProcess {
         pid: u32,
@@ -78,6 +79,7 @@ impl From<KillSignal> for nix::sys::signal::Signal {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum DaemonDomain {
     System,
     User(u32),

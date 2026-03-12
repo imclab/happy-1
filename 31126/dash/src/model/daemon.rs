@@ -44,6 +44,7 @@ impl DaemonSource {
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum DaemonState {
     Running,
     Loaded,

@@ -31,5 +31,12 @@ export function useApi() {
     async getStats() {
       return request('/stats')
     },
+
+    async systemAction(action: string) {
+      return request('/action', {
+        method: 'POST',
+        body: JSON.stringify({ action }),
+      })
+    },
   }
 }

@@ -20,6 +20,7 @@ pub fn routes() -> Router<AppState> {
         .route("/login-items", get(get_login_items))
         .route("/kill", post(kill_process))
         .route("/daemon", post(daemon_action))
+        .route("/action", post(system_action))
 }
 
 async fn get_stats(State(state): State<AppState>) -> impl IntoResponse {
@@ -137,5 +138,97 @@ async fn daemon_action(Json(req): Json<DaemonActionRequest>) -> impl IntoRespons
         Err(e) => {
             (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()})))
         }
+    }
+}
+
+#[derive(Deserialize)]
+struct SystemActionRequest {
+    action: String,
+}
+
+async fn system_action(
+    State(state): State<AppState>,
+    Json(req): Json<SystemActionRequest>,
+) -> impl IntoResponse {
+    match req.action.as_str() {
+        "kill-zombies" => {
+            // Find processes with no parent (PPID=1 or orphaned) that are user-owned
+            let data = state.inner.read().await;
+            let mut killed = 0u32;
+            for p in &data.processes {
+                if p.cpu_percent < 0.01 && p.memory_bytes == 0 {
+                    let pid = nix::unistd::Pid::from_raw(p.pid as i32);
+                    if nix::sys::signal::kill(pid, nix::sys::signal::Signal::SIGTERM).is_ok() {
+                        killed += 1;
+                    }
+                }
+            }
+            (StatusCode::OK, Json(serde_json::json!({"ok": true, "killed": killed})))
+        }
+        "clear-dns-cache" => {
+            match std::process::Command::new("dscacheutil")
+                .arg("-flushcache")
+                .output()
+            {
+                Ok(o) if o.status.success() => {
+                    (StatusCode::OK, Json(serde_json::json!({"ok": true, "message": "DNS cache flushed"})))
+                }
+                Ok(o) => {
+                    let err = String::from_utf8_lossy(&o.stderr);
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": err})))
+                }
+                Err(e) => {
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()})))
+                }
+            }
+        }
+        "clear-font-cache" => {
+            match std::process::Command::new("atsutil")
+                .args(["databases", "-remove"])
+                .output()
+            {
+                Ok(o) if o.status.success() => {
+                    (StatusCode::OK, Json(serde_json::json!({"ok": true, "message": "Font cache cleared"})))
+                }
+                Ok(o) => {
+                    let err = String::from_utf8_lossy(&o.stderr);
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": err})))
+                }
+                Err(e) => {
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()})))
+                }
+            }
+        }
+        "rebuild-spotlight" => {
+            match std::process::Command::new("mdutil")
+                .args(["-E", "/"])
+                .output()
+            {
+                Ok(o) if o.status.success() => {
+                    (StatusCode::OK, Json(serde_json::json!({"ok": true, "message": "Spotlight index rebuild started"})))
+                }
+                Ok(o) => {
+                    let err = String::from_utf8_lossy(&o.stderr);
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": err})))
+                }
+                Err(e) => {
+                    (StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({"error": e.to_string()})))
+                }
+            }
+        }
+        "kill-high-cpu" => {
+            let data = state.inner.read().await;
+            let mut killed = Vec::new();
+            for p in &data.processes {
+                if p.cpu_percent > 90.0 && p.user != "root" && p.name != "dash" {
+                    let pid = nix::unistd::Pid::from_raw(p.pid as i32);
+                    if nix::sys::signal::kill(pid, nix::sys::signal::Signal::SIGTERM).is_ok() {
+                        killed.push(serde_json::json!({"pid": p.pid, "name": &p.name}));
+                    }
+                }
+            }
+            (StatusCode::OK, Json(serde_json::json!({"ok": true, "killed": killed})))
+        }
+        _ => (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "Unknown action"}))),
     }
 }

@@ -1,6 +1,7 @@
 use std::process::Command;
 
 /// Check if System Integrity Protection is enabled.
+#[allow(dead_code)]
 pub fn sip_enabled() -> bool {
     Command::new("csrutil")
         .arg("status")
@@ -13,6 +14,7 @@ pub fn sip_enabled() -> bool {
 }
 
 /// Flush DNS cache (requires sudo).
+#[allow(dead_code)]
 pub fn flush_dns() -> anyhow::Result<String> {
     let output = Command::new("sudo")
         .args(["dscacheutil", "-flushcache"])
@@ -27,6 +29,7 @@ pub fn flush_dns() -> anyhow::Result<String> {
 }
 
 /// Purge inactive memory (requires sudo).
+#[allow(dead_code)]
 pub fn purge_memory() -> anyhow::Result<String> {
     let output = Command::new("sudo").arg("purge").output()?;
 

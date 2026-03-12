@@ -1,8 +1,6 @@
 use serde::Serialize;
 use std::collections::VecDeque;
 
-const HISTORY_LEN: usize = 120;
-
 #[derive(Clone, Debug, Serialize)]
 pub struct SystemStats {
     pub hostname: String,
@@ -37,8 +35,9 @@ pub struct CpuStats {
 }
 
 impl CpuStats {
+    #[allow(dead_code)]
     pub fn push_history(&mut self, val: f32) {
-        if self.history.len() >= HISTORY_LEN {
+        if self.history.len() >= 120 {
             self.history.pop_front();
         }
         self.history.push_back(val);

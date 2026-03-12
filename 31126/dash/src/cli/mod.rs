@@ -53,4 +53,9 @@ pub enum Command {
         #[arg(short = 'n', long)]
         limit: Option<usize>,
     },
+    /// View or set configuration (show, reset, path, key, key=value)
+    Config {
+        /// Action: show, reset, path, key, or key=value
+        action: String,
+    },
 }

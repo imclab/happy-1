@@ -52,6 +52,7 @@ fn parse_login_agent(path: &std::path::Path) -> Option<LoginItem> {
     })
 }
 
+#[allow(dead_code)]
 fn parse_btm_output(output: &str, items: &mut Vec<LoginItem>) {
     // sfltool dumpbtm output format (actual macOS output):
     //   #N:

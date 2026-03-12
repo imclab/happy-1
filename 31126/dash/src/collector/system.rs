@@ -5,11 +5,14 @@ pub fn collect(
     sys: &mut System,
     disks: &mut Disks,
     networks: &mut Networks,
-    prev_net: &[(String, u64, u64)],
+    _prev_net: &[(String, u64, u64)],
+    refresh_disks: bool,
 ) -> (SystemStats, Vec<(String, u64, u64)>) {
     sys.refresh_cpu_specifics(CpuRefreshKind::nothing().with_cpu_usage());
     sys.refresh_memory_specifics(MemoryRefreshKind::everything());
-    disks.refresh(true);
+    if refresh_disks {
+        disks.refresh(true);
+    }
     networks.refresh(true);
 
     let load = System::load_average();

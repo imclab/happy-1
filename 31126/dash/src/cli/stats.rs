@@ -7,7 +7,7 @@ pub fn run() {
     let mut disks = Disks::new_with_refreshed_list();
     let mut networks = Networks::new_with_refreshed_list();
 
-    let (stats, _) = system::collect(&mut sys, &mut disks, &mut networks, &[]);
+    let (stats, _) = system::collect(&mut sys, &mut disks, &mut networks, &[], true);
 
     println!("  {} — {}", stats.hostname, stats.os_version);
     println!();

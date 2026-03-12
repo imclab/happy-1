@@ -2,6 +2,13 @@ use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind, Users};
 
 use crate::model::process::ProcessInfo;
 
+/// Cached user list — refreshed once at startup, not every tick.
+static USERS: std::sync::OnceLock<Users> = std::sync::OnceLock::new();
+
+fn get_users() -> &'static Users {
+    USERS.get_or_init(Users::new_with_refreshed_list)
+}
+
 pub fn collect(sys: &mut System) -> Vec<ProcessInfo> {
     sys.refresh_processes_specifics(
         ProcessesToUpdate::All,
@@ -9,12 +16,11 @@ pub fn collect(sys: &mut System) -> Vec<ProcessInfo> {
         ProcessRefreshKind::nothing()
             .with_cpu()
             .with_memory()
-            .with_disk_usage()
             .with_user(UpdateKind::OnlyIfNotSet),
     );
 
     let total_mem = sys.total_memory();
-    let users = Users::new_with_refreshed_list();
+    let users = get_users();
 
     sys.processes()
         .values()
@@ -41,7 +47,6 @@ pub fn collect(sys: &mut System) -> Vec<ProcessInfo> {
             };
             let status = format!("{:?}", p.status());
             let start_time = p.start_time();
-            let disk_usage = p.disk_usage();
 
             ProcessInfo {
                 pid,
@@ -54,8 +59,8 @@ pub fn collect(sys: &mut System) -> Vec<ProcessInfo> {
                 memory_percent,
                 status,
                 start_time,
-                disk_read_bytes: disk_usage.total_read_bytes,
-                disk_write_bytes: disk_usage.total_written_bytes,
+                disk_read_bytes: 0,
+                disk_write_bytes: 0,
             }
         })
         .collect()

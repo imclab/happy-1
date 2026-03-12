@@ -10,6 +10,7 @@ pub struct LoginItem {
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum LoginItemType {
     Application,
     LaunchAgent,

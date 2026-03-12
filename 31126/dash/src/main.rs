@@ -1,6 +1,7 @@
 mod action;
 mod cli;
 mod collector;
+mod config;
 mod model;
 mod platform;
 mod server;
@@ -10,14 +11,19 @@ use clap::Parser;
 use tokio_util::sync::CancellationToken;
 
 use crate::cli::{Cli, Command};
+use crate::config::Config;
 use crate::state::AppState;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let args = Cli::parse();
+    let cfg = Config::load();
 
     match args.command {
-        Some(Command::Serve { port }) => cmd_serve(port).await,
+        Some(Command::Serve { port }) => {
+            let port = if port == 3141 { cfg.port } else { port };
+            cmd_serve(port, cfg).await
+        }
         Some(Command::Stats) => {
             cli::stats::run();
             Ok(())
@@ -35,12 +41,13 @@ async fn main() -> anyhow::Result<()> {
             cli::net::run(limit);
             Ok(())
         }
+        Some(Command::Config { action }) => cmd_config(&action),
         // Default: serve
-        None => cmd_serve(3141).await,
+        None => cmd_serve(cfg.port, cfg).await,
     }
 }
 
-async fn cmd_serve(port: u16) -> anyhow::Result<()> {
+async fn cmd_serve(port: u16, cfg: Config) -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -48,11 +55,16 @@ async fn cmd_serve(port: u16) -> anyhow::Result<()> {
         )
         .init();
 
+    // Apply nettop config to env (network collector checks this)
+    if cfg.enable_nettop {
+        std::env::set_var("DASH_NETTOP", "1");
+    }
+
     let state = AppState::new();
     let cancel = CancellationToken::new();
 
-    // Start background collectors
-    collector::start_all(&state, &cancel);
+    // Start background collectors with config-driven intervals
+    collector::start_all(&state, &cancel, &cfg);
 
     // Run web server (blocks until shutdown)
     let result = server::run(state, port).await;
@@ -80,6 +92,48 @@ fn cmd_kill(pid: u32, signal: &str, group: bool) -> anyhow::Result<()> {
     nix::sys::signal::kill(nix_pid, sig)?;
     println!("Sent {} to PID {}{}", signal.to_uppercase(), pid, if group { " (group)" } else { "" });
     Ok(())
+}
+
+fn cmd_config(action: &str) -> anyhow::Result<()> {
+    let mut cfg = Config::load();
+
+    if action == "show" || action == "list" {
+        println!("Config: {}", Config::path().display());
+        println!("{}", serde_json::to_string_pretty(&cfg)?);
+        return Ok(());
+    }
+
+    if action == "path" {
+        println!("{}", Config::path().display());
+        return Ok(());
+    }
+
+    if action == "reset" {
+        cfg = Config::default();
+        cfg.save()?;
+        println!("Config reset to defaults.");
+        return Ok(());
+    }
+
+    // "key=value" format
+    if let Some((key, value)) = action.split_once('=') {
+        cfg.set(key.trim(), value.trim())?;
+        cfg.save()?;
+        println!("{} = {}", key.trim(), value.trim());
+        return Ok(());
+    }
+
+    // Just a key — print its value
+    match cfg.get(action) {
+        Ok(val) => {
+            println!("{val}");
+            Ok(())
+        }
+        Err(e) => {
+            eprintln!("Usage: dash config <show|reset|path|key|key=value>");
+            Err(e)
+        }
+    }
 }
 
 fn cmd_daemons(filter: Option<&str>) {
