@@ -58,4 +58,8 @@ pub enum Command {
         /// Action: show, reset, path, key, or key=value
         action: String,
     },
+    /// Register as a LaunchAgent (start at login)
+    Register,
+    /// Unregister LaunchAgent (stop starting at login)
+    Unregister,
 }

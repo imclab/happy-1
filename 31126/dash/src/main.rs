@@ -42,6 +42,17 @@ async fn main() -> anyhow::Result<()> {
             Ok(())
         }
         Some(Command::Config { action }) => cmd_config(&action),
+        Some(Command::Register) => {
+            platform::macos::register_launch_agent(cfg.port)?;
+            println!("Registered as LaunchAgent (start at login, port {})", cfg.port);
+            println!("Plist: {}", platform::macos::launch_agent_path().display());
+            Ok(())
+        }
+        Some(Command::Unregister) => {
+            platform::macos::unregister_launch_agent()?;
+            println!("LaunchAgent unregistered.");
+            Ok(())
+        }
         // Default: serve
         None => cmd_serve(cfg.port, cfg).await,
     }

@@ -38,7 +38,17 @@ pub fn collect() -> Vec<LoginItem> {
 
 fn parse_login_agent(path: &std::path::Path) -> Option<LoginItem> {
     let val: plist::Dictionary = plist::from_file(path).ok()?;
-    let label = val.get("Label")?.as_string()?.to_owned();
+
+    // Use Label key if present, otherwise derive from filename
+    let label = val
+        .get("Label")
+        .and_then(|v| v.as_string())
+        .map(|s| s.to_owned())
+        .or_else(|| {
+            path.file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+        })?;
+
     let disabled = val
         .get("Disabled")
         .and_then(|v| v.as_boolean())
