@@ -74,6 +74,7 @@ async fn run_system_collector(state: AppState, cancel: CancellationToken, interv
     let mut prev_net: Vec<(String, u64, u64)> = Vec::new();
 
     let mut cpu_history = std::collections::VecDeque::with_capacity(120);
+    let mut prev_battery: Option<crate::model::system_stats::BatteryStats> = None;
     let mut interval = tokio::time::interval(interval_dur);
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut tick_count: u32 = 0;
@@ -87,8 +88,9 @@ async fn run_system_collector(state: AppState, cancel: CancellationToken, interv
         tick_count = tick_count.wrapping_add(1);
         // Only refresh disks every 15 ticks (~30s at 2s interval) — disk I/O is expensive
         let refresh_disks = tick_count % 15 == 0;
-        let (stats, new_net) = system::collect(&mut sys, &mut disks, &mut networks, &prev_net, refresh_disks);
+        let (stats, new_net) = system::collect(&mut sys, &mut disks, &mut networks, &prev_net, refresh_disks, &prev_battery);
         prev_net = new_net;
+        prev_battery = stats.battery.clone();
 
         cpu_history.push_back(stats.cpu.global_usage);
         if cpu_history.len() > 120 {

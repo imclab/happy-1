@@ -125,6 +125,77 @@ function pct(used: number, total: number): number {
         </div>
       </div>
     </div>
+
+    <!-- Battery -->
+    <div v-if="sys.battery" class="glass-card">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-heading text-sm">Battery</h3>
+        <div class="flex items-center gap-2">
+          <span
+            :class="sys.battery.charging ? 'badge-green' : sys.battery.percent <= 20 ? 'badge-red' : 'badge-blue'"
+            class="text-[10px]"
+          >
+            {{ sys.battery.charging ? 'Charging' : 'On Battery' }}
+          </span>
+          <span class="badge-gray text-[10px]">{{ sys.battery.power_source }}</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Charge level -->
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-dim w-16">Charge</span>
+          <div class="flex-1 h-2.5 bg-white/4 rounded-full overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-500"
+              :class="sys.battery.percent <= 20 ? 'bg-red-500/80' : sys.battery.percent <= 50 ? 'bg-amber-500/60' : 'bg-emerald-500/60'"
+              :style="{ width: `${sys.battery.percent}%` }"
+            />
+          </div>
+          <span
+            class="text-sm tabular-nums font-medium w-12 text-right"
+            :class="sys.battery.percent <= 20 ? 'text-red-400' : 'text-neutral-200'"
+          >{{ sys.battery.percent }}%</span>
+        </div>
+
+        <!-- Stats grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <span class="text-[10px] text-neutral-600 block">Health</span>
+            <span class="text-xs text-neutral-200">{{ sys.battery.health }}</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-neutral-600 block">Cycles</span>
+            <span class="text-xs text-neutral-200 tabular-nums">{{ sys.battery.cycle_count }}</span>
+          </div>
+          <div v-if="sys.battery.temperature_c != null">
+            <span class="text-[10px] text-neutral-600 block">Temperature</span>
+            <span
+              class="text-xs tabular-nums"
+              :class="sys.battery.temperature_c > 40 ? 'text-red-400' : sys.battery.temperature_c > 35 ? 'text-amber-400' : 'text-neutral-200'"
+            >{{ sys.battery.temperature_c.toFixed(1) }}°C</span>
+          </div>
+          <div v-if="sys.battery.time_remaining_mins != null && sys.battery.time_remaining_mins > 0">
+            <span class="text-[10px] text-neutral-600 block">{{ sys.battery.charging ? 'Full in' : 'Remaining' }}</span>
+            <span class="text-xs text-neutral-200 tabular-nums">
+              {{ Math.floor(sys.battery.time_remaining_mins / 60) }}h {{ sys.battery.time_remaining_mins % 60 }}m
+            </span>
+          </div>
+          <div v-if="sys.battery.voltage_mv != null">
+            <span class="text-[10px] text-neutral-600 block">Voltage</span>
+            <span class="text-xs text-neutral-200 tabular-nums">{{ (sys.battery.voltage_mv / 1000).toFixed(2) }}V</span>
+          </div>
+          <div v-if="sys.battery.amperage_ma != null">
+            <span class="text-[10px] text-neutral-600 block">Current</span>
+            <span class="text-xs text-neutral-200 tabular-nums">{{ sys.battery.amperage_ma }}mA</span>
+          </div>
+          <div v-if="sys.battery.max_capacity_pct != null">
+            <span class="text-[10px] text-neutral-600 block">Max Capacity</span>
+            <span class="text-xs text-neutral-200 tabular-nums">{{ sys.battery.max_capacity_pct }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div v-else class="flex items-center justify-center h-64">

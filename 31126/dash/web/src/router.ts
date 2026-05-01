@@ -10,5 +10,6 @@ export const router = createRouter({
     { path: '/network', component: () => import('./views/NetworkView.vue') },
     { path: '/login-items', component: () => import('./views/LoginItemsView.vue') },
     { path: '/actions', component: () => import('./views/ActionsView.vue') },
+    { path: '/agents', component: () => import('./views/AgentsView.vue') },
   ],
 })

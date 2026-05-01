@@ -3,6 +3,8 @@ import { useMetricsStream } from '@/composables/useMetricsStream'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import TabBar from '@/components/layout/TabBar.vue'
 import StatusFooter from '@/components/layout/StatusFooter.vue'
+import PerformanceOverlay from '@/components/widgets/PerformanceOverlay.vue'
+import CommandPalette from '@/components/widgets/CommandPalette.vue'
 
 const { connected } = useMetricsStream()
 </script>
@@ -15,5 +17,7 @@ const { connected } = useMetricsStream()
       <router-view />
     </main>
     <StatusFooter :connected="connected" />
+    <PerformanceOverlay />
+    <CommandPalette />
   </div>
 </template>

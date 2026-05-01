@@ -13,6 +13,7 @@ const tabs = [
   { path: '/network', label: 'Network', icon: 'i-solar-global-bold' },
   { path: '/login-items', label: 'Login Items', icon: 'i-solar-login-3-bold' },
   { path: '/actions', label: 'Actions', icon: 'i-solar-bolt-bold' },
+  { path: '/agents', label: 'Agents', icon: 'i-solar-robot-2-bold' },
 ]
 
 const processCount = computed(() => store.processes.length)

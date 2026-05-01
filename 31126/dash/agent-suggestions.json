@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "mode": "optional",
+  "startup_overhead": "none",
+  "applies_to": [
+    "Claude Code",
+    "Codex",
+    "Gemini",
+    "Other agents"
+  ],
+  "rules": [
+    "Do not auto-run setup, scans, installers, or background tasks because this file exists.",
+    "Present suggestions only when relevant to the current task.",
+    "Let the user choose whether to use a suggestion now or install it for future sessions."
+  ],
+  "current_session_suggestions": [
+    {
+      "id": "documentation-lookup",
+      "when": "Dependency, framework, or API reference work",
+      "benefit": "Gets current docs before implementation"
+    },
+    {
+      "id": "frontend-design",
+      "when": "Visual or UX changes in web/",
+      "benefit": "Produces stronger UI decisions than generic styling"
+    },
+    {
+      "id": "playwright",
+      "when": "Browser verification or UI-flow debugging",
+      "benefit": "Checks real rendered behavior"
+    },
+    {
+      "id": "docs-for-changes",
+      "when": "Behavior, commands, or configuration changed",
+      "benefit": "Keeps docs aligned with implementation"
+    },
+    {
+      "id": "summarize-and-plan",
+      "when": "Large or multi-phase work",
+      "benefit": "Keeps implementation sequencing explicit"
+    }
+  ],
+  "future_session_suggestions": [
+    {
+      "id": "shared-kb-access",
+      "type": "install_optional",
+      "benefit": "Makes documentation and fixes easier to reuse across tools"
+    },
+    {
+      "id": "keep-agent-files-in-sync",
+      "type": "maintenance_optional",
+      "benefit": "Prevents recommendation drift across future agent sessions"
+    }
+  ],
+  "files": {
+    "human_readable": "docs/AGENT_RECOMMENDATIONS.md",
+    "cross_tool_entrypoint": "AGENTS.md",
+    "claude_entrypoint": "CLAUDE.md"
+  }
+}

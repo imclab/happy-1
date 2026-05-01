@@ -8,6 +8,7 @@ use axum::{
 use serde::Deserialize;
 
 use crate::action::{DaemonDomain, KillSignal};
+use crate::agent_audit;
 use crate::platform::macos;
 use crate::state::AppState;
 
@@ -18,6 +19,8 @@ pub fn routes() -> Router<AppState> {
         .route("/daemons", get(get_daemons))
         .route("/network", get(get_network))
         .route("/login-items", get(get_login_items))
+        .route("/agents/audit", get(get_agent_audit))
+        .route("/agents/convert", post(convert_agent_artifact))
         .route("/kill", post(kill_process))
         .route("/daemon", post(daemon_action))
         .route("/action", post(system_action))
@@ -51,6 +54,33 @@ async fn get_network(State(state): State<AppState>) -> impl IntoResponse {
 async fn get_login_items(State(state): State<AppState>) -> impl IntoResponse {
     let data = state.inner.read().await;
     Json(data.login_items.clone())
+}
+
+async fn get_agent_audit() -> impl IntoResponse {
+    match std::env::current_dir() {
+        Ok(project_root) => Json(agent_audit::run_audit(&project_root)).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({"error": e.to_string()})),
+        )
+            .into_response(),
+    }
+}
+
+async fn convert_agent_artifact(
+    Json(req): Json<agent_audit::ConvertRequest>,
+) -> impl IntoResponse {
+    match std::env::current_dir()
+        .map_err(anyhow::Error::from)
+        .and_then(|project_root| agent_audit::run_conversion(&project_root, req))
+    {
+        Ok(result) => (StatusCode::OK, Json(serde_json::to_value(result).unwrap())).into_response(),
+        Err(e) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": e.to_string()})),
+        )
+            .into_response(),
+    }
 }
 
 #[derive(Deserialize)]

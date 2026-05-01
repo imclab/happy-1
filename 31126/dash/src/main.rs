@@ -1,3 +1,4 @@
+mod agent_audit;
 mod action;
 mod cli;
 mod collector;

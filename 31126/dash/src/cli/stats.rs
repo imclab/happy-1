@@ -7,7 +7,7 @@ pub fn run() {
     let mut disks = Disks::new_with_refreshed_list();
     let mut networks = Networks::new_with_refreshed_list();
 
-    let (stats, _) = system::collect(&mut sys, &mut disks, &mut networks, &[], true);
+    let (stats, _) = system::collect(&mut sys, &mut disks, &mut networks, &[], true, &None);
 
     println!("  {} — {}", stats.hostname, stats.os_version);
     println!();
@@ -52,5 +52,20 @@ pub fn run() {
             "  Disk {:8} {:.1} / {:.1} GB ({:.0}%)  [{}]",
             disk.mount_point, used_gb, total_gb, pct, disk.fs_type
         );
+    }
+
+    if let Some(bat) = &stats.battery {
+        println!();
+        let status = if bat.charging { "Charging" } else { "Discharging" };
+        println!("  Battery:      {}% ({}) [{}]", bat.percent, status, bat.power_source);
+        println!("  Health:       {} ({} cycles)", bat.health, bat.cycle_count);
+        if let Some(temp) = bat.temperature_c {
+            println!("  Temperature:  {:.1}°C", temp);
+        }
+        if let Some(mins) = bat.time_remaining_mins {
+            if mins > 0 {
+                println!("  Remaining:    {}h {}m", mins / 60, mins % 60);
+            }
+        }
     }
 }

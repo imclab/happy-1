@@ -29,6 +29,7 @@ function formatBytes(b: number): string {
 
 const memUsed = computed(() => formatBytes(store.system?.memory.used ?? 0))
 const memTotal = computed(() => formatBytes(store.system?.memory.total ?? 0))
+const battery = computed(() => store.system?.battery ?? null)
 </script>
 
 <template>
@@ -78,6 +79,24 @@ const memTotal = computed(() => formatBytes(store.system?.memory.total ?? 0))
         <span class="w-28 text-right tabular-nums text-neutral-300 text-xs">
           {{ memUsed }} / {{ memTotal }}
         </span>
+      </div>
+
+      <div v-if="battery" class="flex items-center gap-2.5">
+        <span class="text-dim text-xs">
+          <span v-if="battery.charging" class="i-solar-bolt-bold text-emerald-400" />
+          <span v-else class="i-solar-battery-charge-bold text-neutral-500" />
+        </span>
+        <div class="w-14 h-1.5 bg-white/6 rounded-full overflow-hidden">
+          <div
+            class="h-full rounded-full transition-all duration-500 ease-out"
+            :class="battery.percent <= 20 ? 'bg-red-500' : battery.percent <= 50 ? 'bg-amber-500' : 'bg-emerald-400'"
+            :style="{ width: `${battery.percent}%` }"
+          />
+        </div>
+        <span
+          class="w-8 text-right tabular-nums text-xs"
+          :class="battery.percent <= 20 ? 'text-red-400' : 'text-neutral-300'"
+        >{{ battery.percent }}%</span>
       </div>
     </div>
   </header>

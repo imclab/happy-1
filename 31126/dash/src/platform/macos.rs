@@ -1,5 +1,89 @@
 use std::process::Command;
 
+use crate::model::system_stats::BatteryStats;
+
+/// Collect battery info from ioreg (no sudo required).
+pub fn collect_battery() -> Option<BatteryStats> {
+    let output = Command::new("ioreg")
+        .args(["-r", "-c", "AppleSmartBattery", "-d", "1"])
+        .output()
+        .ok()?;
+
+    if !output.status.success() {
+        return None;
+    }
+
+    let text = String::from_utf8_lossy(&output.stdout);
+    if text.is_empty() || !text.contains("AppleSmartBattery") {
+        return None;
+    }
+
+    fn parse_int(text: &str, key: &str) -> Option<i64> {
+        let pattern = format!("\"{}\"", key);
+        for line in text.lines() {
+            let trimmed = line.trim();
+            if trimmed.starts_with(&pattern) {
+                if let Some(val_str) = trimmed.split('=').nth(1) {
+                    return val_str.trim().parse::<i64>().ok();
+                }
+            }
+        }
+        None
+    }
+
+    fn parse_yes_no(text: &str, key: &str) -> Option<bool> {
+        let pattern = format!("\"{}\"", key);
+        for line in text.lines() {
+            let trimmed = line.trim();
+            if trimmed.starts_with(&pattern) {
+                if let Some(val_str) = trimmed.split('=').nth(1) {
+                    return match val_str.trim() {
+                        "Yes" => Some(true),
+                        "No" => Some(false),
+                        _ => None,
+                    };
+                }
+            }
+        }
+        None
+    }
+
+    let percent = parse_int(&text, "CurrentCapacity").unwrap_or(0) as u8;
+    let charging = parse_yes_no(&text, "IsCharging").unwrap_or(false);
+    let external = parse_yes_no(&text, "ExternalConnected").unwrap_or(false);
+    let cycle_count = parse_int(&text, "CycleCount").unwrap_or(0) as u32;
+    let time_remaining = parse_int(&text, "TimeRemaining").map(|v| v as i32);
+    let amperage = parse_int(&text, "Amperage").map(|v| v as i32);
+    let voltage = parse_int(&text, "AppleRawBatteryVoltage").map(|v| v as u32);
+    let max_capacity = parse_int(&text, "MaxCapacity").map(|v| v as u8);
+    let temperature = parse_int(&text, "Temperature").map(|v| v as f32 / 100.0);
+
+    let power_source = if external {
+        "AC Power".to_string()
+    } else {
+        "Battery".to_string()
+    };
+
+    let health = if max_capacity.unwrap_or(100) >= 80 {
+        "Normal".to_string()
+    } else {
+        "Service Recommended".to_string()
+    };
+
+    Some(BatteryStats {
+        percent,
+        charging,
+        power_source,
+        cycle_count,
+        health,
+        time_remaining_mins: time_remaining,
+        temperature_c: temperature,
+        amperage_ma: amperage,
+        voltage_mv: voltage,
+        max_capacity_pct: max_capacity,
+    })
+}
+
 /// Check if System Integrity Protection is enabled.
 #[allow(dead_code)]
 pub fn sip_enabled() -> bool {

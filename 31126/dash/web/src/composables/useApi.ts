@@ -1,3 +1,5 @@
+import type { AgentAuditReport } from '@/types'
+
 const BASE = '/api'
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -14,6 +16,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export function useApi() {
   return {
+    async getAgentAudit() {
+      return request<AgentAuditReport>('/agents/audit')
+    },
+
+    async convertAgentArtifact(action: string, options?: { overwrite?: boolean; skill_path?: string }) {
+      return request<{ action: string; ok: boolean; path?: string; message: string }>('/agents/convert', {
+        method: 'POST',
+        body: JSON.stringify({ action, ...options }),
+      })
+    },
+
     async killProcess(pid: number, signal = 'TERM', group = false) {
       return request('/kill', {
         method: 'POST',

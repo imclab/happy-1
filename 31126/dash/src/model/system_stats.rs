@@ -10,6 +10,7 @@ pub struct SystemStats {
     pub cpu: CpuStats,
     pub memory: MemoryStats,
     pub disks: Vec<DiskStats>,
+    pub battery: Option<BatteryStats>,
 }
 
 impl Default for SystemStats {
@@ -22,6 +23,7 @@ impl Default for SystemStats {
             cpu: CpuStats::default(),
             memory: MemoryStats::default(),
             disks: Vec::new(),
+            battery: None,
         }
     }
 }
@@ -62,4 +64,18 @@ pub struct DiskStats {
     pub used: u64,
     pub available: u64,
     pub fs_type: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct BatteryStats {
+    pub percent: u8,
+    pub charging: bool,
+    pub power_source: String,
+    pub cycle_count: u32,
+    pub health: String,
+    pub time_remaining_mins: Option<i32>,
+    pub temperature_c: Option<f32>,
+    pub amperage_ma: Option<i32>,
+    pub voltage_mv: Option<u32>,
+    pub max_capacity_pct: Option<u8>,
 }

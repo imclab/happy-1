@@ -7,6 +7,7 @@ pub fn collect(
     networks: &mut Networks,
     _prev_net: &[(String, u64, u64)],
     refresh_disks: bool,
+    prev_battery: &Option<crate::model::system_stats::BatteryStats>,
 ) -> (SystemStats, Vec<(String, u64, u64)>) {
     sys.refresh_cpu_specifics(CpuRefreshKind::nothing().with_cpu_usage());
     sys.refresh_memory_specifics(MemoryRefreshKind::everything());
@@ -27,6 +28,13 @@ pub fn collect(
             )
         })
         .collect();
+
+    // Only refresh battery when refreshing disks (~every 30s) to avoid excess ioreg calls
+    let battery = if refresh_disks {
+        crate::platform::macos::collect_battery()
+    } else {
+        prev_battery.clone()
+    };
 
     let stats = SystemStats {
         hostname: System::host_name().unwrap_or_else(|| "unknown".into()),
@@ -58,6 +66,7 @@ pub fn collect(
                 fs_type: d.file_system().to_string_lossy().into_owned(),
             })
             .collect(),
+        battery,
     };
 
     (stats, new_net)
